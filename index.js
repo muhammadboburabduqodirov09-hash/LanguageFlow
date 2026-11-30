@@ -760,3 +760,11 @@ bot.launch();
 console.log(`LanguageFlow bot is running with OpenRouter (${MODEL}).`);
 process.once("SIGINT", () => bot.stop("SIGINT"));
 process.once("SIGTERM", () => bot.stop("SIGTERM"));
+const http = require("http");
+const port = process.env.PORT || 10000;
+http.createServer((req, res) => {
+  res.writeHead(200, { "Content-Type": "text/plain" });
+  res.end("Bot is running");
+}).listen(port, "0.0.0.0", () => {
+  console.log(`Health check server listening on port ${port}`);
+});
