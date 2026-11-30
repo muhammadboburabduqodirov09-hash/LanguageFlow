@@ -6,8 +6,6 @@ require("dotenv").config();
 const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 
-const bot = new Telegraf(TELEGRAM_TOKEN);
-
 const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
 const MODEL = process.env.OPENROUTER_MODEL || "openai/gpt-4o-mini";
 
@@ -18,6 +16,8 @@ if (!TELEGRAM_TOKEN) {
 if (!OPENROUTER_API_KEY) {
   throw new Error("OPENROUTER_API_KEY is missing.");
 }
+
+const bot = new Telegraf(TELEGRAM_TOKEN);
 
 // ==========================================
 // 2. CONFIGURATION
@@ -59,9 +59,17 @@ const messages = {
     firstText: "Please generate your first text using /start.",
     newText: "🔄 New text",
     improve: "📈 Improve",
-    settings: "⚙️ Change settings",
+    translate: "🌐 Translate",
+    test: "🧠 Test",
+    translateLoading: "Translating the latest text...",
+    testLoading: "Preparing a vocabulary question...",
+    testCorrect: "✅ Correct!",
+    testIncorrect: "❌ Not quite. The correct answer is: {answer}",
+    testNext: "Next question",
+    testFinish: "Finish test",
+    testFinished: "Test finished. Keep practicing!",
     settingsPrompt: "Let's configure your languages again.\n\nWhat's your native language?",
-    help: "LanguageFlow Help\n\n/start - Start or restart the bot\n/help - Show this message\n\nNew text - Generate a completely new topic.\nImprove - Introduce 3-4 additional learning-language words.\nChange settings - Choose different languages."
+    help: "LanguageFlow Help\n\n/start - Start or restart the bot\n/help - Show this message\n\nNew text - Generate a completely new topic.\nImprove - Gradually increase the learning-language share, then switch to fully immersive text.\nTranslate - Translate the latest text into your native language.\nTest - Practice vocabulary from the latest text."
   },
   Russian: {
     targetPrompt: "Отлично! Ваш родной язык — {language}.\n\nКакой язык вы хотите изучать?",
@@ -83,7 +91,7 @@ const messages = {
     improve: "📈 Улучшить",
     settings: "⚙️ Изменить настройки",
     settingsPrompt: "Давайте настроим языки заново.\n\nКакой у вас родной язык?",
-    help: "Справка LanguageFlow\n\n/start — начать или перезапустить бота\n/help — показать эту справку\n\nНовый текст — создать текст на новую тему.\nУлучшить — добавить 3–4 новых слова на изучаемом языке.\nИзменить настройки — выбрать другие языки."
+    help: "Справка LanguageFlow\n\n/start — начать или перезапустить бота\n/help — показать эту справку\n\nНовый текст — создать текст на новую тему.\nУлучшить — постепенно увеличить долю изучаемого языка.\nПеревести — перевести последний текст на родной язык.\nТест — проверить слова из последнего текста."
   },
   Uzbek: {
     targetPrompt: "Ajoyib! Ona tilingiz — {language}.\n\nQaysi tilni o‘rganmoqchisiz?",
@@ -105,7 +113,7 @@ const messages = {
     improve: "📈 Yaxshilash",
     settings: "⚙️ Sozlamalarni o‘zgartirish",
     settingsPrompt: "Keling, tillarni qayta sozlaymiz.\n\nOna tilingiz qaysi?",
-    help: "LanguageFlow yordami\n\n/start — botni boshlash yoki qayta ishga tushirish\n/help — yordamni ko‘rsatish\n\nYangi matn — yangi mavzuda matn yaratish.\nYaxshilash — o‘rganilayotgan tilda 3–4 ta yangi so‘z qo‘shish.\nSozlamalar — boshqa tillarni tanlash."
+    help: "LanguageFlow yordami\n\n/start — botni boshlash yoki qayta ishga tushirish\n/help — yordamni ko‘rsatish\n\nYangi matn — yangi mavzuda matn yaratish.\nYaxshilash — o‘rganilayotgan til ulushini oshirish.\nTarjima — oxirgi matnni ona tiliga tarjima qilish.\nTest — oxirgi matndagi so‘zlarni tekshirish."
   },
   Spanish: {
     targetPrompt: "¡Genial! Tu idioma nativo es {language}.\n\n¿Qué idioma te gustaría aprender?",
@@ -127,7 +135,7 @@ const messages = {
     improve: "📈 Mejorar",
     settings: "⚙️ Cambiar ajustes",
     settingsPrompt: "Volvamos a configurar los idiomas.\n\n¿Cuál es tu idioma nativo?",
-    help: "Ayuda de LanguageFlow\n\n/start - Iniciar o reiniciar el bot\n/help - Mostrar esta ayuda\n\nTexto nuevo - Crear un texto sobre otro tema.\nMejorar - Añadir 3-4 palabras nuevas en el idioma que estudias.\nCambiar ajustes - Elegir otros idiomas."
+    help: "Ayuda de LanguageFlow\n\n/start - Iniciar o reiniciar el bot\n/help - Mostrar esta ayuda\n\nTexto nuevo - Crear un texto sobre otro tema.\nMejorar - Aumentar gradualmente el uso del idioma que estudias.\nTraducir - Traducir el último texto a tu idioma nativo.\nPrueba - Practicar vocabulario del último texto."
   },
   French: {
     targetPrompt: "Super ! Votre langue maternelle est {language}.\n\nQuelle langue souhaitez-vous apprendre ?",
@@ -149,7 +157,7 @@ const messages = {
     improve: "📈 Améliorer",
     settings: "⚙️ Modifier les paramètres",
     settingsPrompt: "Configurons à nouveau vos langues.\n\nQuelle est votre langue maternelle ?",
-    help: "Aide LanguageFlow\n\n/start - Démarrer ou redémarrer le bot\n/help - Afficher cette aide\n\nNouveau texte - Créer un texte sur un nouveau sujet.\nAméliorer - Ajouter 3-4 mots dans la langue étudiée.\nModifier les paramètres - Choisir d’autres langues."
+    help: "Aide LanguageFlow\n\n/start - Démarrer ou redémarrer le bot\n/help - Afficher cette aide\n\nNouveau texte - Créer un texte sur un nouveau sujet.\nAméliorer - Augmenter progressivement la part de la langue étudiée.\nTraduire - Traduire le dernier texte dans votre langue maternelle.\nQuiz - Pratiquer le vocabulaire du dernier texte."
   },
   German: {
     targetPrompt: "Super! Deine Muttersprache ist {language}.\n\nWelche Sprache möchtest du lernen?",
@@ -171,7 +179,7 @@ const messages = {
     improve: "📈 Verbessern",
     settings: "⚙️ Einstellungen ändern",
     settingsPrompt: "Richten wir deine Sprachen erneut ein.\n\nWas ist deine Muttersprache?",
-    help: "LanguageFlow-Hilfe\n\n/start - Bot starten oder neu starten\n/help - Diese Hilfe anzeigen\n\nNeuer Text - Einen Text zu einem neuen Thema erstellen.\nVerbessern - 3-4 Wörter in der Lernsprache ergänzen.\nEinstellungen ändern - Andere Sprachen auswählen."
+    help: "LanguageFlow-Hilfe\n\n/start - Bot starten oder neu starten\n/help - Diese Hilfe anzeigen\n\nNeuer Text - Einen Text zu einem neuen Thema erstellen.\nVerbessern - Den Anteil der Lernsprache schrittweise erhöhen.\nÜbersetzen - Den letzten Text in deine Muttersprache übersetzen.\nQuiz - Vokabeln aus dem letzten Text üben."
   },
   Italian: {
     targetPrompt: "Ottimo! La tua lingua madre è {language}.\n\nQuale lingua vorresti imparare?",
@@ -193,7 +201,7 @@ const messages = {
     improve: "Migliora",
     settings: "Modifica impostazioni",
     settingsPrompt: "Configuriamo di nuovo le lingue.\n\nQual è la tua lingua madre?",
-    help: "Guida LanguageFlow\n\n/start - Avvia o riavvia il bot\n/help - Mostra questa guida\n\nNuovo testo - Crea un testo su un nuovo argomento.\nMigliora - Aggiunge 3-4 parole nella lingua che stai imparando.\nModifica impostazioni - Scegli altre lingue."
+    help: "Guida LanguageFlow\n\n/start - Avvia o riavvia il bot\n/help - Mostra questa guida\n\nNuovo testo - Crea un testo su un nuovo argomento.\nMigliora - Aumenta gradualmente la presenza della lingua che studi.\nTraduci - Traduci l'ultimo testo nella tua lingua madre.\nQuiz - Esercitati con le parole dell'ultimo testo."
   },
   Japanese: {
     targetPrompt: "いいですね！母語は{language}ですね。\n\nどの言語を学びたいですか？",
@@ -215,7 +223,7 @@ const messages = {
     improve: "📈 改善する",
     settings: "⚙️ 設定を変更",
     settingsPrompt: "言語をもう一度設定しましょう。\n\n母語は何ですか？",
-    help: "LanguageFlow ヘルプ\n\n/start - ボットを開始または再起動\n/help - このヘルプを表示\n\n新しい文章 - 新しいテーマで文章を作成します。\n改善する - 学習中の言語の単語を3〜4個追加します。\n設定を変更 - 別の言語を選びます。"
+    help: "LanguageFlow ヘルプ\n\n/start - ボットを開始または再起動\n/help - このヘルプを表示\n\n新しい文章 - 新しいテーマで文章を作成します。\n改善する - 学習中の言語の割合を段階的に増やします。\n翻訳 - 最新の文章を母語に翻訳します。\nテスト - 最新の文章の語彙を練習します。"
   },
   Korean: {
     targetPrompt: "좋아요! 모국어는 {language}입니다.\n\n어떤 언어를 배우고 싶으신가요?",
@@ -237,7 +245,7 @@ const messages = {
     improve: "📈 개선",
     settings: "⚙️ 설정 변경",
     settingsPrompt: "언어를 다시 설정할게요.\n\n모국어가 무엇인가요?",
-    help: "LanguageFlow 도움말\n\n/start - 봇 시작 또는 재시작\n/help - 도움말 표시\n\n새 글 - 새로운 주제로 글을 만듭니다.\n개선 - 학습 언어 단어를 3~4개 추가합니다.\n설정 변경 - 다른 언어를 선택합니다."
+    help: "LanguageFlow 도움말\n\n/start - 봇 시작 또는 재시작\n/help - 도움말 표시\n\n새 글 - 새로운 주제로 글을 만듭니다.\n개선 - 학습 언어의 비율을 점차 높입니다.\n번역 - 최신 글을 모국어로 번역합니다.\n퀴즈 - 최신 글의 어휘를 연습합니다."
   },
   Chinese: {
     targetPrompt: "太好了！您的母语是{language}。\n\n您想学习哪种语言？",
@@ -259,7 +267,7 @@ const messages = {
     improve: "📈 改进",
     settings: "⚙️ 更改设置",
     settingsPrompt: "让我们重新设置语言。\n\n您的母语是什么？",
-    help: "LanguageFlow 帮助\n\n/start - 启动或重启机器人\n/help - 显示此帮助\n\n新文本 - 创建全新主题的文本。\n改进 - 添加 3-4 个学习语言的新词。\n更改设置 - 选择其他语言。"
+    help: "LanguageFlow 帮助\n\n/start - 启动或重启机器人\n/help - 显示此帮助\n\n新文本 - 创建全新主题的文本。\n改进 - 逐步增加学习语言的比例。\n翻译 - 将最新文本翻译成母语。\n测验 - 练习最新文本中的词汇。"
   },
   Arabic: {
     targetPrompt: "رائع! لغتك الأم هي {language}.\n\nما اللغة التي ترغب في تعلمها؟",
@@ -281,7 +289,7 @@ const messages = {
     improve: "📈 تحسين",
     settings: "⚙️ تغيير الإعدادات",
     settingsPrompt: "لنعِد إعداد اللغات.\n\nما لغتك الأم؟",
-    help: "مساعدة LanguageFlow\n\n/start - بدء الروبوت أو إعادة تشغيله\n/help - عرض هذه المساعدة\n\nنص جديد - إنشاء نص بموضوع جديد.\nتحسين - إضافة 3-4 كلمات باللغة التي تتعلمها.\nتغيير الإعدادات - اختيار لغات أخرى."
+    help: "مساعدة LanguageFlow\n\n/start - بدء الروبوت أو إعادة تشغيله\n/help - عرض هذه المساعدة\n\nنص جديد - إنشاء نص بموضوع جديد.\nتحسين - زيادة نسبة اللغة التي تتعلمها تدريجيًا.\nترجمة - ترجمة أحدث نص إلى لغتك الأم.\nاختبار - التدرّب على مفردات أحدث نص."
   },
   Turkish: {
     targetPrompt: "Harika! Ana diliniz {language}.\n\nHangi dili öğrenmek istersiniz?",
@@ -303,7 +311,7 @@ const messages = {
     improve: "📈 Geliştir",
     settings: "⚙️ Ayarları değiştir",
     settingsPrompt: "Dilleri yeniden ayarlayalım.\n\nAna diliniz nedir?",
-    help: "LanguageFlow Yardım\n\n/start - Botu başlat veya yeniden başlat\n/help - Bu yardımı göster\n\nYeni metin - Yeni bir konuda metin oluştur.\nGeliştir - Öğrendiğin dilde 3-4 yeni kelime ekle.\nAyarları değiştir - Başka dilleri seç."
+    help: "LanguageFlow Yardım\n\n/start - Botu başlat veya yeniden başlat\n/help - Bu yardımı göster\n\nYeni metin - Yeni bir konuda metin oluştur.\nGeliştir - Öğrendiğin dilin oranını kademeli olarak artır.\nÇevir - Son metni ana diline çevir.\nTest - Son metindeki kelimeleri çalış."
   },
   Thai: {
     targetPrompt: "เยี่ยมเลย! ภาษาแม่ของคุณคือ{language}\n\nคุณต้องการเรียนภาษาอะไร?",
@@ -325,7 +333,7 @@ const messages = {
     improve: "📈 ปรับปรุง",
     settings: "⚙️ เปลี่ยนการตั้งค่า",
     settingsPrompt: "มาตั้งค่าภาษาใหม่กัน\n\nภาษาแม่ของคุณคือภาษาอะไร?",
-    help: "ช่วยเหลือ LanguageFlow\n\n/start - เริ่มหรือเริ่มบอตใหม่\n/help - แสดงข้อความช่วยเหลือนี้\n\nข้อความใหม่ - สร้างข้อความในหัวข้อใหม่\nปรับปรุง - เพิ่มคำศัพท์ใหม่ 3-4 คำในภาษาที่กำลังเรียน\nเปลี่ยนการตั้งค่า - เลือกภาษาอื่น"
+    help: "ช่วยเหลือ LanguageFlow\n\n/start - เริ่มหรือเริ่มบอตใหม่\n/help - แสดงข้อความช่วยเหลือนี้\n\nข้อความใหม่ - สร้างข้อความในหัวข้อใหม่\nปรับปรุง - เพิ่มสัดส่วนภาษาที่กำลังเรียนทีละน้อย\nแปล - แปลข้อความล่าสุดเป็นภาษาแม่\nทดสอบ - ฝึกคำศัพท์จากข้อความล่าสุด"
   },
   Portuguese: {
     targetPrompt: "Ótimo! Seu idioma nativo é {language}.\n\nQual idioma você gostaria de aprender?",
@@ -347,7 +355,7 @@ const messages = {
     improve: " Melhorar",
     settings: " Alterar configurações",
     settingsPrompt: "Vamos configurar os idiomas novamente.\n\nQual é seu idioma nativo?",
-    help: "Ajuda do LanguageFlow\n\n/start - Iniciar ou reiniciar o bot\n/help - Mostrar esta ajuda\n\nNovo texto - Criar um texto sobre um novo tema.\nMelhorar - Adicionar 3-4 palavras no idioma que você está aprendendo.\nAlterar configurações - Escolher outros idiomas."
+    help: "Ajuda do LanguageFlow\n\n/start - Iniciar ou reiniciar o bot\n/help - Mostrar esta ajuda\n\nNovo texto - Criar um texto sobre um novo tema.\nMelhorar - Aumentar gradualmente a presença do idioma que você está aprendendo.\nTraduzir - Traduzir o último texto para seu idioma nativo.\nTeste - Praticar vocabulário do último texto."
   }
 };
 
@@ -358,6 +366,23 @@ function t(ctx, key, values = {}) {
     (match, name) => values[name] ?? match
   );
 }
+
+const nativeButtonLabels = {
+  English: { translate: "🌐 Translate", test: "🧠 Test", next: "Next question", finish: "Finish test" },
+  Russian: { translate: "🌐 Перевести", test: "🧠 Тест", next: "Следующий вопрос", finish: "Завершить тест" },
+  Uzbek: { translate: "🌐 Tarjima", test: "🧠 Test", next: "Keyingi savol", finish: "Testni tugatish" },
+  Spanish: { translate: "🌐 Traducir", test: "🧠 Prueba", next: "Siguiente pregunta", finish: "Terminar prueba" },
+  French: { translate: "🌐 Traduire", test: "🧠 Quiz", next: "Question suivante", finish: "Terminer le quiz" },
+  German: { translate: "🌐 Übersetzen", test: "🧠 Quiz", next: "Nächste Frage", finish: "Quiz beenden" },
+  Italian: { translate: "🌐 Traduci", test: "🧠 Quiz", next: "Domanda successiva", finish: "Termina il quiz" },
+  Japanese: { translate: "🌐 翻訳", test: "🧠 テスト", next: "次の問題", finish: "テストを終了" },
+  Korean: { translate: "🌐 번역", test: "🧠 퀴즈", next: "다음 문제", finish: "퀴즈 종료" },
+  Chinese: { translate: "🌐 翻译", test: "🧠 测验", next: "下一题", finish: "结束测验" },
+  Arabic: { translate: "🌐 ترجمة", test: "🧠 اختبار", next: "السؤال التالي", finish: "إنهاء الاختبار" },
+  Turkish: { translate: "🌐 Çevir", test: "🧠 Test", next: "Sonraki soru", finish: "Testi bitir" },
+  Thai: { translate: "🌐 แปล", test: "🧠 ทดสอบ", next: "คำถามถัดไป", finish: "จบแบบทดสอบ" },
+  Portuguese: { translate: "🌐 Traduzir", test: "🧠 Teste", next: "Próxima pergunta", finish: "Terminar teste" }
+};
 
 bot.use(session());
 function languageKeyboard(type, excluded = null) {
@@ -384,10 +409,54 @@ function mainKeyboard(ctx) {
       Markup.button.callback(t(ctx, "improve"), "improve")
     ],
     [
-      Markup.button.callback(t(ctx, "settings"), "settings")
+      Markup.button.callback(
+        nativeButtonLabels[ctx.session.nativeLanguage]?.translate || "🌐 Translate",
+        "translate"
+      )
+    ],
+    [
+      Markup.button.callback(
+        nativeButtonLabels[ctx.session.nativeLanguage]?.test || "🧠 Test",
+        "test"
+      )
     ]
   ]);
 }
+
+async function requestOpenRouter(prompt, options = {}) {
+  const request = {
+    model: MODEL,
+    messages: [{ role: "user", content: prompt }],
+    temperature: options.temperature ?? 0.9,
+    max_completion_tokens: options.maxCompletionTokens ?? 3000
+  };
+
+  if (options.responseFormat) {
+    request.response_format = options.responseFormat;
+  }
+
+  const response = await axios.post(
+    OPENROUTER_API_URL,
+    request,
+    {
+      headers: {
+        "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": process.env.OPENROUTER_REFERRER || "http://localhost",
+        "X-Title": "LanguageFlow"
+      },
+      timeout: 60000
+    }
+  );
+
+  const result = response.data?.choices?.[0]?.message?.content?.trim();
+  if (!result) {
+    throw new Error("OpenRouter returned an empty response.");
+  }
+
+  return result;
+}
+
 bot.start(async (ctx) => {
   ctx.session = {};
 
@@ -518,11 +587,18 @@ Return ONLY the generated text.
 `;
 
   } else {
+    const improvementNumber = (improveCount || 0) + 1;
+    const targetShare = improvementNumber >= 6
+      ? 50
+      : Math.min(48, 40 + improvementNumber * 2);
+    const immersionInstructions = improvementNumber >= 9
+      ? `Write the entire text in ${targetLanguage}. Translate every remaining ${nativeLanguage} word or sentence into natural ${targetLanguage}. The result must be 100% in ${targetLanguage}, except proper names and unavoidable loanwords.`
+      : `Aim for approximately ${targetShare}% of the text in ${targetLanguage} and the rest in ${nativeLanguage}. Add 3-4 new meaningful words or short expressions in ${targetLanguage}. Gradually replace suitable ${nativeLanguage} words with natural ${targetLanguage} equivalents.`;
 
     prompt = `
-You are an expert multilingual language-learning writer.
+You are an expert language-learning writer.
 
-Your task is to improve an EXISTING bilingual text.
+Your task is to improve an existing text while following the current immersion level.
 
 NATIVE LANGUAGE: ${nativeLanguage}
 LEARNING LANGUAGE: ${targetLanguage}
@@ -531,62 +607,25 @@ PREVIOUS TEXT:
 ${previousText}
 
 IMPROVEMENT LEVEL:
-${improveCount + 1}
+${improvementNumber}
 
 INSTRUCTIONS:
 
 1. Preserve the original story, topic, characters, and meaning.
 2. Keep the same approximate length.
-3. Introduce EXACTLY 3-4 additional meaningful words or short expressions
-   in ${targetLanguage}.
-4. Replace suitable ${nativeLanguage} words with their natural
-   ${targetLanguage} equivalents.
-5. Maintain natural grammar and sentence structure.
-6. The text must remain seamless and easy to read.
-7. Do not simply append a vocabulary list.
-8. Do not translate the entire text.
-9. Do not remove existing ${targetLanguage} vocabulary unnecessarily.
-10. Keep approximately 70% or more of the text in ${targetLanguage},
-    gradually increasing its proportion when appropriate.
-11. Do not change the original topic or introduce unrelated information.
-
-The goal is gradual language immersion.
+3. ${immersionInstructions}
+4. Maintain natural grammar and sentence structure.
+5. Keep the text seamless and easy to read.
+6. Do not add a vocabulary list, explanations, or unrelated information.
 
 Return ONLY the improved text.
 `;
   }
 
-  const response = await axios.post(
-    OPENROUTER_API_URL,
-    {
-      model: MODEL,
-      messages: [
-        {
-          role: "user",
-          content: prompt
-        }
-      ],
-      temperature: 0.9,
-      max_completion_tokens: 3000
-    },
-    {
-      headers: {
-        "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": process.env.OPENROUTER_REFERRER || "http://localhost",
-        "X-Title": "LanguageFlow"
-      },
-      timeout: 60000
-    }
-  );
-
-  const result = response.data?.choices?.[0]?.message?.content?.trim();
-
-  if (!result) {
-    throw new Error("OpenRouter returned an empty response.");
-  }
+  const result = await requestOpenRouter(prompt);
 
   ctx.session.previousText = result;
+  ctx.session.activeQuiz = null;
 
   if (!improve) {
     ctx.session.improveCount = 0;
@@ -597,6 +636,131 @@ Return ONLY the improved text.
 
   return result;
 }
+
+async function translateLatestText(ctx) {
+  if (ctx.session.busy) {
+    return ctx.reply(t(ctx, "wait"));
+  }
+
+  ctx.session.busy = true;
+  try {
+    await ctx.reply(t(ctx, "translateLoading"));
+    const translatedText = await requestOpenRouter(`
+Translate the following text into ${ctx.session.nativeLanguage}.
+Preserve its meaning, tone, and paragraph breaks. Return only the translation,
+with no introduction or explanation.
+
+TEXT:
+${ctx.session.previousText}
+`, { temperature: 0.2 });
+
+    const chunks = translatedText.match(/[\s\S]{1,3900}/g) || [];
+    for (let i = 0; i < chunks.length; i++) {
+      await ctx.reply(
+        chunks[i],
+        i === chunks.length - 1 ? mainKeyboard(ctx) : undefined
+      );
+    }
+  } catch (error) {
+    logGenerationError(error, "Translation error:");
+    await ctx.reply(t(ctx, generationErrorKey(error)));
+  } finally {
+    ctx.session.busy = false;
+  }
+}
+
+async function sendQuizQuestion(ctx) {
+  if (ctx.session.busy) {
+    return ctx.reply(t(ctx, "wait"));
+  }
+
+  ctx.session.busy = true;
+  try {
+    await ctx.reply(t(ctx, "testLoading"));
+    const response = await requestOpenRouter(`
+Create one multiple-choice vocabulary question based only on the text below.
+Ask in ${ctx.session.nativeLanguage} what a meaningful word or short expression
+from the text means. Provide four distinct answer choices in ${ctx.session.targetLanguage}
+and identify the correct choice using a zero-based index.
+Return a JSON object with exactly these fields:
+{"question":"...","options":["...","...","...","..."],"correctIndex":0}
+Do not include markdown or any text outside the JSON object.
+
+TEXT:
+${ctx.session.previousText}
+`, {
+      temperature: 0.7,
+      maxCompletionTokens: 500,
+      responseFormat: { type: "json_object" }
+    });
+
+    let quiz;
+    try {
+      quiz = JSON.parse(response);
+    } catch (error) {
+      throw new Error("OpenRouter returned invalid quiz JSON.", { cause: error });
+    }
+
+    if (
+      typeof quiz.question !== "string" ||
+      !quiz.question.trim() ||
+      !Array.isArray(quiz.options) ||
+      quiz.options.length !== 4 ||
+      quiz.options.some(option => typeof option !== "string" || !option.trim()) ||
+      new Set(quiz.options.map(option => option.trim())).size !== 4 ||
+      !Number.isInteger(quiz.correctIndex) ||
+      quiz.correctIndex < 0 ||
+      quiz.correctIndex > 3
+    ) {
+      throw new Error("OpenRouter returned an invalid quiz question.");
+    }
+
+    ctx.session.activeQuiz = {
+      question: quiz.question.trim(),
+      options: quiz.options.map(option => option.trim()),
+      correctIndex: quiz.correctIndex,
+      answered: false
+    };
+
+    await ctx.reply(
+      ctx.session.activeQuiz.question,
+      Markup.inlineKeyboard(
+        ctx.session.activeQuiz.options.map((option, index) => [
+          Markup.button.callback(option, `quiz:answer:${index}`)
+        ])
+      )
+    );
+  } catch (error) {
+    logGenerationError(error, "Quiz error:");
+    await ctx.reply(t(ctx, generationErrorKey(error)));
+  } finally {
+    ctx.session.busy = false;
+  }
+}
+
+function logGenerationError(error, label) {
+  const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+  const apiErrorCode = axios.isAxiosError(error)
+    ? error.response?.data?.error?.code
+    : undefined;
+  console.error(label, {
+    status,
+    apiErrorCode,
+    message: error instanceof Error ? error.message : String(error)
+  });
+}
+
+function generationErrorKey(error) {
+  const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+  const apiErrorCode = axios.isAxiosError(error)
+    ? error.response?.data?.error?.code
+    : undefined;
+
+  return status === 402 || apiErrorCode === "insufficient_quota"
+    ? "paymentError"
+    : "generationError";
+}
+
 async function createAndSendText(ctx, improve = false) {
 
   if (ctx.session.busy) {
@@ -615,9 +779,10 @@ async function createAndSendText(ctx, improve = false) {
 
     const text = await generateText(ctx, improve);
 
-    const header =
-      `${ctx.session.targetLanguage} + ` +
-      `${ctx.session.nativeLanguage}\n\n`;
+    const header = ctx.session.improveCount >= 9
+      ? `${ctx.session.targetLanguage}\n\n`
+      : `${ctx.session.targetLanguage} + ` +
+        `${ctx.session.nativeLanguage}\n\n`;
 
     const fullText = header + text;
 
@@ -635,22 +800,8 @@ async function createAndSendText(ctx, improve = false) {
     }
 
   } catch (error) {
-
-    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
-    const apiErrorCode = axios.isAxiosError(error)
-      ? error.response?.data?.error?.code
-      : undefined;
-    console.error("Generation error:", {
-      status,
-      apiErrorCode,
-      message: error instanceof Error ? error.message : String(error)
-    });
-
-    await ctx.reply(
-      t(ctx, status === 402 || apiErrorCode === "insufficient_quota"
-        ? "paymentError"
-        : "generationError")
-    );
+    logGenerationError(error, "Generation error:");
+    await ctx.reply(t(ctx, generationErrorKey(error)));
 
   } finally {
     ctx.session.busy = false;
@@ -718,6 +869,70 @@ bot.action("improve", async (ctx) => {
   }
 
   await createAndSendText(ctx, true);
+});
+
+bot.action("translate", async (ctx) => {
+  await ctx.answerCbQuery();
+
+  if (!ctx.session.previousText) {
+    return ctx.reply(t(ctx, "firstText"));
+  }
+
+  await translateLatestText(ctx);
+});
+
+bot.action("test", async (ctx) => {
+  await ctx.answerCbQuery();
+
+  if (!ctx.session.previousText) {
+    return ctx.reply(t(ctx, "firstText"));
+  }
+
+  await sendQuizQuestion(ctx);
+});
+
+bot.action(/^quiz:answer:([0-3])$/, async (ctx) => {
+  await ctx.answerCbQuery();
+
+  const quiz = ctx.session.activeQuiz;
+  if (!quiz || quiz.answered) return;
+
+  const selectedIndex = Number(ctx.match[1]);
+  quiz.answered = true;
+
+  const feedback = selectedIndex === quiz.correctIndex
+    ? t(ctx, "testCorrect")
+    : t(ctx, "testIncorrect", { answer: quiz.options[quiz.correctIndex] });
+
+  await ctx.editMessageText(
+    `${quiz.question}\n\n${feedback}`,
+    Markup.inlineKeyboard([
+      [
+        Markup.button.callback(
+          nativeButtonLabels[ctx.session.nativeLanguage]?.next || t(ctx, "testNext"),
+          "quiz:next"
+        )
+      ],
+      [
+        Markup.button.callback(
+          nativeButtonLabels[ctx.session.nativeLanguage]?.finish || t(ctx, "testFinish"),
+          "quiz:finish"
+        )
+      ]
+    ])
+  );
+});
+
+bot.action("quiz:next", async (ctx) => {
+  await ctx.answerCbQuery();
+  ctx.session.activeQuiz = null;
+  await sendQuizQuestion(ctx);
+});
+
+bot.action("quiz:finish", async (ctx) => {
+  await ctx.answerCbQuery();
+  ctx.session.activeQuiz = null;
+  await ctx.editMessageText(t(ctx, "testFinished"));
 });
 
 // ==========================================
