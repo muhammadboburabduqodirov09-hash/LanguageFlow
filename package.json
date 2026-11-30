@@ -1,0 +1,23 @@
+{
+  "name": "telegrambot",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.21.1",
+    "dotenv": "^16.6.1",
+    "express": "^5.3.0",
+    "markup": "^0.0.4",
+    "mongoose": "^9.13.1",
+    "openai": "^7.65.0",
+    "punycode": "^2.3.1",
+    "telegraf": "^4.16.3"
+  }
+}
