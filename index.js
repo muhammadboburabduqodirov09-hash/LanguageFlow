@@ -61,7 +61,7 @@ const messages = {
     improve: "📈 Improve",
     translate: "🌐 Translate",
     test: "🧠 Test",
-    translateLoading: "Translating the latest text...",
+    translateLoading: "Preparing a vocabulary list from the latest text...",
     testLoading: "Preparing a vocabulary question...",
     testCorrect: "✅ Correct!",
     testIncorrect: "❌ Not quite. The correct answer is: {answer}",
@@ -69,7 +69,7 @@ const messages = {
     testFinish: "Finish test",
     testFinished: "Test finished. Keep practicing!",
     settingsPrompt: "Let's configure your languages again.\n\nWhat's your native language?",
-    help: "LanguageFlow Help\n\n/start - Start or restart the bot\n/help - Show this message\n\nNew text - Generate a completely new topic.\nImprove - Gradually increase the learning-language share, then switch to fully immersive text.\nTranslate - Translate the latest text into your native language.\nTest - Practice vocabulary from the latest text."
+    help: "LanguageFlow Help\n\n/start - Start or restart the bot\n/help - Show this message\n\nNew text - Generate a completely new topic.\nImprove - Gradually increase the learning-language share, then switch to fully immersive text.\nTranslate - List target-language words from the latest text with their native-language meanings.\nTest - Practice vocabulary from the latest text."
   },
   Russian: {
     targetPrompt: "Отлично! Ваш родной язык — {language}.\n\nКакой язык вы хотите изучать?",
@@ -91,7 +91,7 @@ const messages = {
     improve: "📈 Улучшить",
     settings: "⚙️ Изменить настройки",
     settingsPrompt: "Давайте настроим языки заново.\n\nКакой у вас родной язык?",
-    help: "Справка LanguageFlow\n\n/start — начать или перезапустить бота\n/help — показать эту справку\n\nНовый текст — создать текст на новую тему.\nУлучшить — постепенно увеличить долю изучаемого языка.\nПеревести — перевести последний текст на родной язык.\nТест — проверить слова из последнего текста."
+    help: "Справка LanguageFlow\n\n/start — начать или перезапустить бота\n/help — показать эту справку\n\nНовый текст — создать текст на новую тему.\nУлучшить — постепенно увеличить долю изучаемого языка.\nПеревести — показать слова на изучаемом языке из последнего текста с их значениями на родном языке.\nТест — проверить слова из последнего текста."
   },
   Uzbek: {
     targetPrompt: "Ajoyib! Ona tilingiz — {language}.\n\nQaysi tilni o‘rganmoqchisiz?",
@@ -113,7 +113,7 @@ const messages = {
     improve: "📈 Yaxshilash",
     settings: "⚙️ Sozlamalarni o‘zgartirish",
     settingsPrompt: "Keling, tillarni qayta sozlaymiz.\n\nOna tilingiz qaysi?",
-    help: "LanguageFlow yordami\n\n/start — botni boshlash yoki qayta ishga tushirish\n/help — yordamni ko‘rsatish\n\nYangi matn — yangi mavzuda matn yaratish.\nYaxshilash — o‘rganilayotgan til ulushini oshirish.\nTarjima — oxirgi matnni ona tiliga tarjima qilish.\nTest — oxirgi matndagi so‘zlarni tekshirish."
+    help: "LanguageFlow yordami\n\n/start — botni boshlash yoki qayta ishga tushirish\n/help — yordamni ko‘rsatish\n\nYangi matn — yangi mavzuda matn yaratish.\nYaxshilash — o‘rganilayotgan til ulushini oshirish.\nTarjima — oxirgi matndagi o‘rganilayotgan til so‘zlarini ona tilidagi ma’nolari bilan ko‘rsatish.\nTest — oxirgi matndagi so‘zlarni tekshirish."
   },
   Spanish: {
     targetPrompt: "¡Genial! Tu idioma nativo es {language}.\n\n¿Qué idioma te gustaría aprender?",
@@ -135,7 +135,7 @@ const messages = {
     improve: "📈 Mejorar",
     settings: "⚙️ Cambiar ajustes",
     settingsPrompt: "Volvamos a configurar los idiomas.\n\n¿Cuál es tu idioma nativo?",
-    help: "Ayuda de LanguageFlow\n\n/start - Iniciar o reiniciar el bot\n/help - Mostrar esta ayuda\n\nTexto nuevo - Crear un texto sobre otro tema.\nMejorar - Aumentar gradualmente el uso del idioma que estudias.\nTraducir - Traducir el último texto a tu idioma nativo.\nPrueba - Practicar vocabulario del último texto."
+    help: "Ayuda de LanguageFlow\n\n/start - Iniciar o reiniciar el bot\n/help - Mostrar esta ayuda\n\nTexto nuevo - Crear un texto sobre otro tema.\nMejorar - Aumentar gradualmente el uso del idioma que estudias.\nTraducir - Mostrar palabras del idioma que estudias del último texto con su significado en tu idioma nativo.\nPrueba - Practicar vocabulario del último texto."
   },
   French: {
     targetPrompt: "Super ! Votre langue maternelle est {language}.\n\nQuelle langue souhaitez-vous apprendre ?",
@@ -157,7 +157,7 @@ const messages = {
     improve: "📈 Améliorer",
     settings: "⚙️ Modifier les paramètres",
     settingsPrompt: "Configurons à nouveau vos langues.\n\nQuelle est votre langue maternelle ?",
-    help: "Aide LanguageFlow\n\n/start - Démarrer ou redémarrer le bot\n/help - Afficher cette aide\n\nNouveau texte - Créer un texte sur un nouveau sujet.\nAméliorer - Augmenter progressivement la part de la langue étudiée.\nTraduire - Traduire le dernier texte dans votre langue maternelle.\nQuiz - Pratiquer le vocabulaire du dernier texte."
+    help: "Aide LanguageFlow\n\n/start - Démarrer ou redémarrer le bot\n/help - Afficher cette aide\n\nNouveau texte - Créer un texte sur un nouveau sujet.\nAméliorer - Augmenter progressivement la part de la langue étudiée.\nTraduire - Afficher les mots de la langue étudiée présents dans le dernier texte avec leur sens dans votre langue maternelle.\nQuiz - Pratiquer le vocabulaire du dernier texte."
   },
   German: {
     targetPrompt: "Super! Deine Muttersprache ist {language}.\n\nWelche Sprache möchtest du lernen?",
@@ -179,7 +179,7 @@ const messages = {
     improve: "📈 Verbessern",
     settings: "⚙️ Einstellungen ändern",
     settingsPrompt: "Richten wir deine Sprachen erneut ein.\n\nWas ist deine Muttersprache?",
-    help: "LanguageFlow-Hilfe\n\n/start - Bot starten oder neu starten\n/help - Diese Hilfe anzeigen\n\nNeuer Text - Einen Text zu einem neuen Thema erstellen.\nVerbessern - Den Anteil der Lernsprache schrittweise erhöhen.\nÜbersetzen - Den letzten Text in deine Muttersprache übersetzen.\nQuiz - Vokabeln aus dem letzten Text üben."
+    help: "LanguageFlow-Hilfe\n\n/start - Bot starten oder neu starten\n/help - Diese Hilfe anzeigen\n\nNeuer Text - Einen Text zu einem neuen Thema erstellen.\nVerbessern - Den Anteil der Lernsprache schrittweise erhöhen.\nÜbersetzen - Wörter aus der Lernsprache im letzten Text mit ihrer Bedeutung in deiner Muttersprache anzeigen.\nQuiz - Vokabeln aus dem letzten Text üben."
   },
   Italian: {
     targetPrompt: "Ottimo! La tua lingua madre è {language}.\n\nQuale lingua vorresti imparare?",
@@ -201,7 +201,7 @@ const messages = {
     improve: "Migliora",
     settings: "Modifica impostazioni",
     settingsPrompt: "Configuriamo di nuovo le lingue.\n\nQual è la tua lingua madre?",
-    help: "Guida LanguageFlow\n\n/start - Avvia o riavvia il bot\n/help - Mostra questa guida\n\nNuovo testo - Crea un testo su un nuovo argomento.\nMigliora - Aumenta gradualmente la presenza della lingua che studi.\nTraduci - Traduci l'ultimo testo nella tua lingua madre.\nQuiz - Esercitati con le parole dell'ultimo testo."
+    help: "Guida LanguageFlow\n\n/start - Avvia o riavvia il bot\n/help - Mostra questa guida\n\nNuovo testo - Crea un testo su un nuovo argomento.\nMigliora - Aumenta gradualmente la presenza della lingua che studi.\nTraduci - Mostra le parole della lingua che studi presenti nell'ultimo testo con il loro significato nella tua lingua madre.\nQuiz - Esercitati con le parole dell'ultimo testo."
   },
   Japanese: {
     targetPrompt: "いいですね！母語は{language}ですね。\n\nどの言語を学びたいですか？",
@@ -223,7 +223,7 @@ const messages = {
     improve: "📈 改善する",
     settings: "⚙️ 設定を変更",
     settingsPrompt: "言語をもう一度設定しましょう。\n\n母語は何ですか？",
-    help: "LanguageFlow ヘルプ\n\n/start - ボットを開始または再起動\n/help - このヘルプを表示\n\n新しい文章 - 新しいテーマで文章を作成します。\n改善する - 学習中の言語の割合を段階的に増やします。\n翻訳 - 最新の文章を母語に翻訳します。\nテスト - 最新の文章の語彙を練習します。"
+    help: "LanguageFlow ヘルプ\n\n/start - ボットを開始または再起動\n/help - このヘルプを表示\n\n新しい文章 - 新しいテーマで文章を作成します。\n改善する - 学習中の言語の割合を段階的に増やします。\n翻訳 - 最新の文章に含まれる学習言語の単語と母語での意味を表示します。\nテスト - 最新の文章の語彙を練習します。"
   },
   Korean: {
     targetPrompt: "좋아요! 모국어는 {language}입니다.\n\n어떤 언어를 배우고 싶으신가요?",
@@ -245,7 +245,7 @@ const messages = {
     improve: "📈 개선",
     settings: "⚙️ 설정 변경",
     settingsPrompt: "언어를 다시 설정할게요.\n\n모국어가 무엇인가요?",
-    help: "LanguageFlow 도움말\n\n/start - 봇 시작 또는 재시작\n/help - 도움말 표시\n\n새 글 - 새로운 주제로 글을 만듭니다.\n개선 - 학습 언어의 비율을 점차 높입니다.\n번역 - 최신 글을 모국어로 번역합니다.\n퀴즈 - 최신 글의 어휘를 연습합니다."
+    help: "LanguageFlow 도움말\n\n/start - 봇 시작 또는 재시작\n/help - 도움말 표시\n\n새 글 - 새로운 주제로 글을 만듭니다.\n개선 - 학습 언어의 비율을 점차 높입니다.\n번역 - 최신 글에 포함된 학습 언어 단어와 모국어 뜻을 표시합니다.\n퀴즈 - 최신 글의 어휘를 연습합니다."
   },
   Chinese: {
     targetPrompt: "太好了！您的母语是{language}。\n\n您想学习哪种语言？",
@@ -267,7 +267,7 @@ const messages = {
     improve: "📈 改进",
     settings: "⚙️ 更改设置",
     settingsPrompt: "让我们重新设置语言。\n\n您的母语是什么？",
-    help: "LanguageFlow 帮助\n\n/start - 启动或重启机器人\n/help - 显示此帮助\n\n新文本 - 创建全新主题的文本。\n改进 - 逐步增加学习语言的比例。\n翻译 - 将最新文本翻译成母语。\n测验 - 练习最新文本中的词汇。"
+    help: "LanguageFlow 帮助\n\n/start - 启动或重启机器人\n/help - 显示此帮助\n\n新文本 - 创建全新主题的文本。\n改进 - 逐步增加学习语言的比例。\n翻译 - 列出最新文本中的学习语言词汇及其母语释义。\n测验 - 练习最新文本中的词汇。"
   },
   Arabic: {
     targetPrompt: "رائع! لغتك الأم هي {language}.\n\nما اللغة التي ترغب في تعلمها؟",
@@ -289,7 +289,7 @@ const messages = {
     improve: "📈 تحسين",
     settings: "⚙️ تغيير الإعدادات",
     settingsPrompt: "لنعِد إعداد اللغات.\n\nما لغتك الأم؟",
-    help: "مساعدة LanguageFlow\n\n/start - بدء الروبوت أو إعادة تشغيله\n/help - عرض هذه المساعدة\n\nنص جديد - إنشاء نص بموضوع جديد.\nتحسين - زيادة نسبة اللغة التي تتعلمها تدريجيًا.\nترجمة - ترجمة أحدث نص إلى لغتك الأم.\nاختبار - التدرّب على مفردات أحدث نص."
+    help: "مساعدة LanguageFlow\n\n/start - بدء الروبوت أو إعادة تشغيله\n/help - عرض هذه المساعدة\n\nنص جديد - إنشاء نص بموضوع جديد.\nتحسين - زيادة نسبة اللغة التي تتعلمها تدريجيًا.\nترجمة - عرض كلمات لغة التعلّم الواردة في أحدث نص مع معانيها بلغتك الأم.\nاختبار - التدرّب على مفردات أحدث نص."
   },
   Turkish: {
     targetPrompt: "Harika! Ana diliniz {language}.\n\nHangi dili öğrenmek istersiniz?",
@@ -311,7 +311,7 @@ const messages = {
     improve: "📈 Geliştir",
     settings: "⚙️ Ayarları değiştir",
     settingsPrompt: "Dilleri yeniden ayarlayalım.\n\nAna diliniz nedir?",
-    help: "LanguageFlow Yardım\n\n/start - Botu başlat veya yeniden başlat\n/help - Bu yardımı göster\n\nYeni metin - Yeni bir konuda metin oluştur.\nGeliştir - Öğrendiğin dilin oranını kademeli olarak artır.\nÇevir - Son metni ana diline çevir.\nTest - Son metindeki kelimeleri çalış."
+    help: "LanguageFlow Yardım\n\n/start - Botu başlat veya yeniden başlat\n/help - Bu yardımı göster\n\nYeni metin - Yeni bir konuda metin oluştur.\nGeliştir - Öğrendiğin dilin oranını kademeli olarak artır.\nÇevir - Son metindeki öğrenilen dil kelimelerini ana dilindeki anlamlarıyla listele.\nTest - Son metindeki kelimeleri çalış."
   },
   Thai: {
     targetPrompt: "เยี่ยมเลย! ภาษาแม่ของคุณคือ{language}\n\nคุณต้องการเรียนภาษาอะไร?",
@@ -333,7 +333,7 @@ const messages = {
     improve: "📈 ปรับปรุง",
     settings: "⚙️ เปลี่ยนการตั้งค่า",
     settingsPrompt: "มาตั้งค่าภาษาใหม่กัน\n\nภาษาแม่ของคุณคือภาษาอะไร?",
-    help: "ช่วยเหลือ LanguageFlow\n\n/start - เริ่มหรือเริ่มบอตใหม่\n/help - แสดงข้อความช่วยเหลือนี้\n\nข้อความใหม่ - สร้างข้อความในหัวข้อใหม่\nปรับปรุง - เพิ่มสัดส่วนภาษาที่กำลังเรียนทีละน้อย\nแปล - แปลข้อความล่าสุดเป็นภาษาแม่\nทดสอบ - ฝึกคำศัพท์จากข้อความล่าสุด"
+    help: "ช่วยเหลือ LanguageFlow\n\n/start - เริ่มหรือเริ่มบอตใหม่\n/help - แสดงข้อความช่วยเหลือนี้\n\nข้อความใหม่ - สร้างข้อความในหัวข้อใหม่\nปรับปรุง - เพิ่มสัดส่วนภาษาที่กำลังเรียนทีละน้อย\nแปล - แสดงคำศัพท์ภาษาที่กำลังเรียนจากข้อความล่าสุดพร้อมความหมายในภาษาแม่\nทดสอบ - ฝึกคำศัพท์จากข้อความล่าสุด"
   },
   Portuguese: {
     targetPrompt: "Ótimo! Seu idioma nativo é {language}.\n\nQual idioma você gostaria de aprender?",
@@ -355,7 +355,7 @@ const messages = {
     improve: " Melhorar",
     settings: " Alterar configurações",
     settingsPrompt: "Vamos configurar os idiomas novamente.\n\nQual é seu idioma nativo?",
-    help: "Ajuda do LanguageFlow\n\n/start - Iniciar ou reiniciar o bot\n/help - Mostrar esta ajuda\n\nNovo texto - Criar um texto sobre um novo tema.\nMelhorar - Aumentar gradualmente a presença do idioma que você está aprendendo.\nTraduzir - Traduzir o último texto para seu idioma nativo.\nTeste - Praticar vocabulário do último texto."
+    help: "Ajuda do LanguageFlow\n\n/start - Iniciar ou reiniciar o bot\n/help - Mostrar esta ajuda\n\nNovo texto - Criar um texto sobre um novo tema.\nMelhorar - Aumentar gradualmente a presença do idioma que você está aprendendo.\nTraduzir - Listar palavras do idioma que você está aprendendo presentes no último texto com seus significados no seu idioma nativo.\nTeste - Praticar vocabulário do último texto."
   }
 };
 
@@ -427,7 +427,7 @@ async function requestOpenRouter(prompt, options = {}) {
   const request = {
     model: MODEL,
     messages: [{ role: "user", content: prompt }],
-    temperature: options.temperature ?? 0.9,
+    temperature: options.temperature ?? 0.2,
     max_completion_tokens: options.maxCompletionTokens ?? 3000
   };
 
@@ -645,16 +645,20 @@ async function translateLatestText(ctx) {
   ctx.session.busy = true;
   try {
     await ctx.reply(t(ctx, "translateLoading"));
-    const translatedText = await requestOpenRouter(`
-Translate the following text into ${ctx.session.nativeLanguage}.
-Preserve its meaning, tone, and paragraph breaks. Return only the translation,
-with no introduction or explanation.
+    const vocabularyList = await requestOpenRouter(`
+Extract meaningful words and short expressions written in ${ctx.session.targetLanguage}
+from the text below. Do not translate or rewrite the full text. For each item,
+give its meaning or a natural synonym in ${ctx.session.nativeLanguage}.
+Include only items that actually appear in the text. Return only a plain list,
+one item per line, using exactly this format:
+${ctx.session.targetLanguage} word - ${ctx.session.nativeLanguage} meaning or synonym
+Do not add a title, introduction, explanation, or any other text.
 
 TEXT:
 ${ctx.session.previousText}
 `, { temperature: 0.2 });
 
-    const chunks = translatedText.match(/[\s\S]{1,3900}/g) || [];
+    const chunks = vocabularyList.match(/[\s\S]{1,3900}/g) || [];
     for (let i = 0; i < chunks.length; i++) {
       await ctx.reply(
         chunks[i],
@@ -689,7 +693,7 @@ Do not include markdown or any text outside the JSON object.
 TEXT:
 ${ctx.session.previousText}
 `, {
-      temperature: 0.7,
+      temperature: 0.2,
       maxCompletionTokens: 500,
       responseFormat: { type: "json_object" }
     });
