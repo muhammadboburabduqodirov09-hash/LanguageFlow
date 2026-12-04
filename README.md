@@ -14,6 +14,8 @@ The staged test checks synonyms locally against the curated JSON list first. Onl
 
 Learners can choose a target CEFR level from A1 to C2. The practice-passage generator uses that target to set vocabulary and grammar difficulty; vocabulary analysis prioritizes useful words at or just above the target. Each three successful text analyses advance the target by one CEFR level, while manually selecting a different target resets its progress. Analysis also provides an approximate IELTS Lexical Resource band based on vocabulary; this is not an official IELTS score.
 
+In the Telegram chat bot, learners choose a CEFR level during setup or with `/level`. Generated and improved bilingual texts use the selected level for learning-language vocabulary and grammar. Every three successfully generated **Improve** actions advance the target; the bot reports the text's vocabulary CEFR estimate and, when English is the learning language, an approximate IELTS vocabulary band.
+
 ## Configure and run
 
 1. Copy `.env.example` to `.env` and set `TELEGRAM_BOT_TOKEN` and `OPENROUTER_API_KEY`.

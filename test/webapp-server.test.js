@@ -5,6 +5,7 @@ const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
 
+const { recordImprovement } = require("../cefr-progress");
 const botToken = "test-token";
 const storePath = path.join(os.tmpdir(), `languageflow-test-${process.pid}.json`);
 process.env.MINI_APP_STORE_PATH = storePath;
@@ -72,6 +73,28 @@ test("advances the target level after three analyses and stops at C2", () => {
   assert.equal(capped.promoted, false);
   assert.equal(capped.user.targetLevel, "C2");
   assert.equal(capped.user.levelAnalyses, 3);
+});
+
+test("bot improvement progress advances every three improvements", () => {
+  let targetLevel = "A2";
+  let improvementsAtLevel = 0;
+  for (let count = 0; count < 2; count += 1) {
+    const progress = recordImprovement(targetLevel, improvementsAtLevel);
+    targetLevel = progress.targetLevel;
+    improvementsAtLevel = progress.improvementsAtLevel;
+    assert.equal(progress.levelUpTo, null);
+  }
+
+  const promotion = recordImprovement(targetLevel, improvementsAtLevel);
+  assert.equal(promotion.levelUpFrom, "A2");
+  assert.equal(promotion.levelUpTo, "B1");
+  assert.equal(promotion.targetLevel, "B1");
+  assert.equal(promotion.improvementsAtLevel, 0);
+
+  const capped = recordImprovement("C2", 2);
+  assert.equal(capped.targetLevel, "C2");
+  assert.equal(capped.improvementsAtLevel, 3);
+  assert.equal(capped.levelUpTo, null);
 });
 
 test("serves the Mini App and stores authenticated profile preferences", async () => {

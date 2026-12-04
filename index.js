@@ -1,6 +1,7 @@
 
 const { Telegraf, Markup, session } = require("telegraf");
 const axios = require("axios");
+const { CEFR_LEVELS, recordImprovement } = require("./cefr-progress");
 require("dotenv").config();
 
 const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -47,6 +48,10 @@ const languages = [
 const messages = {
   English: {
     targetPrompt: "Great! Your native language is {language}.\n\nNow, which language would you like to learn?",
+    cefrPrompt: "Choose your target CEFR level. Your target level increases after every 3 improvements.",
+    levelSaved: "Your target level is now {level}. The next improved text will use this level.",
+    levelFirst: "Choose your native and learning languages first with /start.",
+    chooseLevel: "🎯 Choose CEFR level",
     lengthPrompt: "How would you like to determine the text length?",
     sentenceOption: "Number of sentences",
     wordOption: "Approximate number of words",
@@ -65,7 +70,7 @@ const messages = {
     newText: "🔄 New text",
     improve: "📈 Improve",
     settingsPrompt: "Let's configure your languages again.\n\nWhat's your native language?",
-    help: "LanguageFlow Help\n\n/start - Start or restart the bot\n/help - Show this message\n\nNew text - Generate a completely new topic.\nImprove - Gradually increase the learning-language share, then switch to fully immersive text.\nUse Show vocabulary / Hide vocabulary on a generated text to reveal or hide its vocabulary list."
+    help: "LanguageFlow Help\n\n/start - Start or restart the bot\n/level - Choose your target CEFR level\n/help - Show this message\n\nNew text - Generate a completely new topic.\nImprove - Improve your text; every 3 improvements advances your target CEFR level.\nUse Show vocabulary / Hide vocabulary on a generated text to reveal or hide its vocabulary list."
   },
   Russian: {
     targetPrompt: "Отлично! Ваш родной язык — {language}.\n\nКакой язык вы хотите изучать?",
@@ -410,7 +415,22 @@ function learningKeyboard(ctx, vocabularyVisible) {
     [
       Markup.button.callback(t(ctx, "newText"), "new_text"),
       Markup.button.callback(t(ctx, "improve"), "improve")
-    ]
+    ],
+    [Markup.button.callback(t(ctx, "chooseLevel"), "choose_level")]
+  ]);
+}
+
+function cefrKeyboard() {
+  return Markup.inlineKeyboard(
+    CEFR_LEVELS.map(level => Markup.button.callback(level, `cefr:${level}`)),
+    { columns: 3 }
+  );
+}
+
+function lengthTypeKeyboard(ctx) {
+  return Markup.inlineKeyboard([
+    [Markup.button.callback(t(ctx, "sentenceOption"), "length:sentences")],
+    [Markup.button.callback(t(ctx, "wordOption"), "length:words")]
   ]);
 }
 
@@ -491,25 +511,34 @@ bot.action(/^target:(.+)$/, async (ctx) => {
   const language = ctx.match[1];
 
   ctx.session.targetLanguage = language;
-  ctx.session.step = "length_type";
+  ctx.session.levelSelectionMode = "setup";
+  await ctx.editMessageText(t(ctx, "cefrPrompt"), cefrKeyboard());
+});
+bot.action(/^cefr:(A1|A2|B1|B2|C1|C2)$/, async (ctx) => {
+  await ctx.answerCbQuery();
+  ctx.session.targetLevel = ctx.match[1];
+  ctx.session.levelImproveCount = 0;
+  const isSetup = ctx.session.levelSelectionMode === "setup";
+  ctx.session.levelSelectionMode = null;
 
-  await ctx.editMessageText(
-    `${language}!\n\n${t(ctx, "lengthPrompt")}`,
-    Markup.inlineKeyboard([
-      [
-        Markup.button.callback(
-          t(ctx, "sentenceOption"),
-          "length:sentences"
-        )
-      ],
-      [
-        Markup.button.callback(
-          t(ctx, "wordOption"),
-          "length:words"
-        )
-      ]
-    ])
-  );
+  if (isSetup) {
+    ctx.session.step = "length_type";
+    await ctx.editMessageText(
+      `${ctx.session.targetLanguage} · ${ctx.session.targetLevel}\n\n${t(ctx, "lengthPrompt")}`,
+      lengthTypeKeyboard(ctx)
+    );
+    return;
+  }
+
+  await ctx.editMessageText(t(ctx, "levelSaved", { level: ctx.session.targetLevel }));
+});
+bot.action("choose_level", async (ctx) => {
+  await ctx.answerCbQuery();
+  if (!ctx.session.targetLanguage || !ctx.session.nativeLanguage) {
+    return ctx.reply(t(ctx, "levelFirst"));
+  }
+  ctx.session.levelSelectionMode = "change";
+  await ctx.reply(t(ctx, "cefrPrompt"), cefrKeyboard());
 });
 bot.action(/^length:(sentences|words)$/, async (ctx) => {
   await ctx.answerCbQuery();
@@ -534,6 +563,7 @@ async function generateText(ctx, improve = false) {
   const {
     nativeLanguage,
     targetLanguage,
+    targetLevel = "A1",
     lengthType,
     lengthValue,
     previousText,
@@ -580,8 +610,8 @@ LENGTH:
 ${lengthInstruction}
 
 DIFFICULTY:
-Use understandable, everyday vocabulary.
-Avoid unnecessarily complicated expressions.
+Write the learning-language vocabulary, grammar, and sentence structures at CEFR ${targetLevel}.
+Keep the native-language support clear, but make the learning-language material appropriately challenging for ${targetLevel}.
 
 The result must sound like a real person speaking naturally.
 
@@ -610,6 +640,7 @@ ${previousText}
 
 IMPROVEMENT LEVEL:
 ${improvementNumber}
+TARGET CEFR LEVEL: ${targetLevel}
 
 INSTRUCTIONS:
 
@@ -618,7 +649,9 @@ INSTRUCTIONS:
 3. ${immersionInstructions}
 4. Maintain natural grammar and sentence structure.
 5. Keep the text seamless and easy to read.
-6. Do not add a vocabulary list, explanations, or unrelated information.
+6. Make the learning-language vocabulary and grammar appropriate for CEFR ${targetLevel}.
+7. Make this improvement slightly more challenging than the previous text without exceeding CEFR ${targetLevel}.
+8. Do not add a vocabulary list, explanations, or unrelated information.
 
 Return ONLY the improved text.
 `;
@@ -654,11 +687,13 @@ async function getLearningDetails(ctx, text) {
 Analyze the text for a language learner.
 Learning language: ${ctx.session.targetLanguage}
 Native language: ${ctx.session.nativeLanguage}
+Target CEFR level: ${ctx.session.targetLevel || "A1"}
 
 Return a JSON object with exactly these fields:
 {
   "englishWordCount": 0,
   "vocabularyLevel": "A1",
+  "ieltsLexicalBand": null,
   "vocabulary": [
     {"word": "target-language word", "synonym": "target-language synonym", "translation": "native-language translation"}
   ]
@@ -667,6 +702,10 @@ Return a JSON object with exactly these fields:
 Count only words actually written in English for englishWordCount.
 Estimate the CEFR level (A1, A2, B1, B2, C1, or C2) of the learning-language
 vocabulary used in the text.
+Estimate the IELTS Lexical Resource band (1 to 9, half-band increments) from
+the learning-language vocabulary only when the learning language is English.
+Otherwise set "ieltsLexicalBand" to null. This is only an approximate
+vocabulary estimate, not an official IELTS score.
 Include up to 30 useful learning-language words or short expressions that
 actually appear in the text. Give a natural synonym in the learning language
 and a concise translation in the native language. Do not include whole
@@ -693,6 +732,12 @@ ${text}
     !Number.isInteger(details.englishWordCount) ||
     details.englishWordCount < 0 ||
     !/^(A1|A2|B1|B2|C1|C2)$/.test(details.vocabularyLevel) ||
+    (ctx.session.targetLanguage === "English"
+      ? typeof details.ieltsLexicalBand !== "number" ||
+        details.ieltsLexicalBand < 1 ||
+        details.ieltsLexicalBand > 9 ||
+        !Number.isInteger(details.ieltsLexicalBand * 2)
+      : details.ieltsLexicalBand !== null) ||
     !Array.isArray(details.vocabulary)
   ) {
     throw new Error("OpenRouter returned invalid learning details.");
@@ -726,6 +771,7 @@ ${text}
   return {
     englishWordCount: details.englishWordCount,
     vocabularyLevel: details.vocabularyLevel,
+    ieltsLexicalBand: details.ieltsLexicalBand,
     vocabulary
   };
 }
@@ -736,7 +782,17 @@ function buildLearningMessage(ctx, vocabularyVisible, data = ctx.session) {
     : `${data.targetLanguage} + ${data.nativeLanguage}\n\n`;
   const stats =
     `English word count: ${data.englishWordCount}\n` +
-    `Vocabulary level (CEFR): ${data.vocabularyLevel}`;
+    `Vocabulary level (CEFR): ${data.vocabularyLevel}\n` +
+    `Target CEFR level: ${data.textTargetLevel || data.targetLevel || "A1"}` +
+    ((data.textTargetLevel || data.targetLevel) === "C2"
+      ? "\nTarget progress: highest CEFR level"
+      : `\nImprovements at this level: ${data.levelImproveCount || 0}/3`) +
+    (typeof data.ieltsLexicalBand === "number"
+      ? `\nEstimated IELTS vocabulary band: ${data.ieltsLexicalBand} (not official)`
+      : "") +
+    (data.levelUpTo
+      ? `\n🎉 Level up: ${data.levelUpFrom} → ${data.levelUpTo}`
+      : "");
   const message = `${header}${data.previousText}\n\n${stats}`;
 
   if (!vocabularyVisible) {
@@ -806,12 +862,27 @@ async function createAndSendText(ctx, improve = false) {
     const generatedText = await generateText(ctx, improve);
     const text = await fitTextToMessage(generatedText);
     const details = await getLearningDetails(ctx, text);
+    const textTargetLevel = ctx.session.targetLevel || "A1";
+    const levelProgress = improve
+      ? recordImprovement(textTargetLevel, ctx.session.levelImproveCount)
+      : {
+        targetLevel: textTargetLevel,
+        improvementsAtLevel: ctx.session.levelImproveCount || 0,
+        levelUpFrom: null,
+        levelUpTo: null
+      };
 
     const learningData = {
       previousText: text,
       vocabulary: details.vocabulary,
       englishWordCount: details.englishWordCount,
       vocabularyLevel: details.vocabularyLevel,
+      ieltsLexicalBand: details.ieltsLexicalBand,
+      textTargetLevel,
+      targetLevel: levelProgress.targetLevel,
+      levelImproveCount: levelProgress.improvementsAtLevel,
+      levelUpFrom: levelProgress.levelUpFrom,
+      levelUpTo: levelProgress.levelUpTo,
       improveCount: improve
         ? (ctx.session.improveCount || 0) + 1
         : 0,
@@ -896,6 +967,14 @@ bot.action("new_text", async (ctx) => {
   }
 
   await createAndSendText(ctx, false);
+});
+
+bot.command("level", async (ctx) => {
+  if (!ctx.session.targetLanguage || !ctx.session.nativeLanguage) {
+    return ctx.reply(t(ctx, "levelFirst"));
+  }
+  ctx.session.levelSelectionMode = "change";
+  await ctx.reply(t(ctx, "cefrPrompt"), cefrKeyboard());
 });
 
 // ==========================================
