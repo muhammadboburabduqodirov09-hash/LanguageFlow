@@ -1,0 +1,74 @@
+{
+  "general-dialogue": {
+    "words": [
+      { "id": "figure-out", "word": "figure out", "synonyms": ["work out", "understand", "solve"], "definition": "to understand or find an answer", "example": "We figured out how to get there." },
+      { "id": "put-off", "word": "put off", "synonyms": ["postpone", "delay"], "definition": "to do something at a later time", "example": "They put off the meeting until Friday." },
+      { "id": "run-into", "word": "run into", "synonyms": ["meet unexpectedly", "bump into", "encounter"], "definition": "to meet someone by chance", "example": "I ran into Sam at the station." },
+      { "id": "hang-out", "word": "hang out", "synonyms": ["spend time", "socialize"], "definition": "to spend relaxed time with someone", "example": "We hang out after work." },
+      { "id": "kind-of", "word": "kind of", "synonyms": ["somewhat", "rather", "a little"], "definition": "to some extent; somewhat", "example": "I'm kind of tired today." },
+      { "id": "get-along", "word": "get along", "synonyms": ["have a good relationship", "be friendly"], "definition": "to have a friendly relationship", "example": "She gets along with her neighbors." },
+      { "id": "pick-up", "word": "pick up", "synonyms": ["collect", "learn", "acquire"], "definition": "to collect someone or learn something informally", "example": "He picked up a few useful phrases." },
+      { "id": "no-big-deal", "word": "no big deal", "synonyms": ["not a problem", "not important"], "definition": "something that is not serious or difficult", "example": "Being five minutes late is no big deal." },
+      { "id": "by-the-way", "word": "by the way", "synonyms": ["incidentally", "before I forget"], "definition": "used to add a related point to a conversation", "example": "By the way, your book is still in my car." },
+      { "id": "actually", "word": "actually", "synonyms": ["in fact", "really"], "definition": "used to clarify or gently correct something", "example": "I thought it was closed, but it's actually open." }
+    ],
+    "cloze": {
+      "lines": [
+        "Yesterday, I [1] my old classmate near the station.",
+        "We decided to [2] for coffee and catch up.",
+        "At first, we couldn't [3] why our train was delayed.",
+        "So we [4] the trip until the next morning.",
+        "While we waited, I [5] a few new expressions from her.",
+        "We laughed about the mix-up; it was really [6]."
+      ],
+      "answers": ["ran into", "hang out", "figure out", "put off", "picked up", "no big deal"]
+    },
+    "matches": [
+      { "left": "put off", "right": "a meeting" },
+      { "left": "pick up", "right": "a phrase" },
+      { "left": "figure out", "right": "a solution" },
+      { "left": "hang out", "right": "with friends" },
+      { "left": "run into", "right": "an old friend" }
+    ],
+    "bonus": {
+      "sentence": "We need to do a decision before the guests arrive.",
+      "acceptedCorrections": ["make a decision", "make"]
+    }
+  },
+  "ielts-academic": {
+    "words": [
+      { "id": "mitigate", "word": "mitigate", "synonyms": ["alleviate", "lessen", "reduce"], "definition": "to make a harmful effect less severe", "example": "The policy may mitigate the effects of poverty." },
+      { "id": "exacerbate", "word": "exacerbate", "synonyms": ["worsen", "aggravate", "intensify"], "definition": "to make a problem or negative situation worse", "example": "A lack of sleep can exacerbate stress." },
+      { "id": "underscore", "word": "underscore", "synonyms": ["emphasize", "highlight", "stress"], "definition": "to emphasize the importance of something", "example": "The findings underscore the need for reform." },
+      { "id": "compelling", "word": "compelling", "synonyms": ["convincing", "persuasive"], "definition": "very convincing or powerful", "example": "The study provides compelling evidence." },
+      { "id": "contend", "word": "contend", "synonyms": ["argue", "maintain", "assert"], "definition": "to state or argue that something is true", "example": "Some researchers contend that the effect is temporary." },
+      { "id": "substantial", "word": "substantial", "synonyms": ["considerable", "significant", "large"], "definition": "large in amount, value, or importance", "example": "The project requires substantial investment." },
+      { "id": "inherent", "word": "inherent", "synonyms": ["intrinsic", "essential", "built-in"], "definition": "existing as a natural or permanent part of something", "example": "There are inherent risks in the method." },
+      { "id": "consequently", "word": "consequently", "synonyms": ["therefore", "as a result"], "definition": "as a result of something", "example": "Demand rose; consequently, prices increased." },
+      { "id": "notwithstanding", "word": "notwithstanding", "synonyms": ["despite", "in spite of"], "definition": "despite something; although it is true", "example": "Notwithstanding the cost, the plan was approved." },
+      { "id": "arguably", "word": "arguably", "synonyms": ["it could be argued", "possibly"], "definition": "used to state an opinion that can be supported with reasons", "example": "This is arguably the most effective approach." }
+    ],
+    "cloze": {
+      "lines": [
+        "The latest findings [1] the need for earlier intervention.",
+        "Without action, rising costs could [2] existing inequalities.",
+        "A targeted policy could [3] some of these effects.",
+        "The report provides [4] evidence for this approach.",
+        "Researchers [5] that long-term monitoring is essential.",
+        "The proposal may have a [6] impact on public health."
+      ],
+      "answers": ["underscore", "exacerbate", "mitigate", "compelling", "contend", "substantial"]
+    },
+    "matches": [
+      { "left": "mitigate", "right": "the risk" },
+      { "left": "exacerbate", "right": "the problem" },
+      { "left": "underscore", "right": "the importance" },
+      { "left": "compelling", "right": "evidence" },
+      { "left": "pose", "right": "a challenge" }
+    ],
+    "bonus": {
+      "sentence": "The new policy will exacerbate air pollution by reducing emissions.",
+      "acceptedCorrections": ["mitigate", "reduce"]
+    }
+  }
+}

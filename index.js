@@ -5,6 +5,7 @@ require("dotenv").config();
 
 const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
+const TELEGRAM_WEBAPP_URL = process.env.TELEGRAM_WEBAPP_URL;
 
 const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
 const MODEL = process.env.OPENROUTER_MODEL || "openai/gpt-4o-mini";
@@ -459,6 +460,17 @@ bot.start(async (ctx) => {
   );
 
   ctx.session.step = "native";
+});
+bot.command("app", async (ctx) => {
+  if (!TELEGRAM_WEBAPP_URL) {
+    return ctx.reply("The Mini App URL is not configured yet.");
+  }
+  await ctx.reply(
+    "Open LanguageFlow Mini App:",
+    Markup.inlineKeyboard([
+      [Markup.button.webApp("Open LanguageFlow", TELEGRAM_WEBAPP_URL)]
+    ])
+  );
 });
 bot.action(/^native:(.+)$/, async (ctx) => {
   await ctx.answerCbQuery();
@@ -954,15 +966,22 @@ bot.catch((error, ctx) => {
     error
   );
 });
+
+const port = process.env.PORT || 10000;
+const { startWebAppServer } = require("./webapp-server");
+const webAppServer = startWebAppServer({
+  botToken: TELEGRAM_TOKEN,
+  openRouterApiKey: OPENROUTER_API_KEY,
+  port
+});
+
 bot.launch();
 console.log(`LanguageFlow bot is running with OpenRouter (${MODEL}).`);
-process.once("SIGINT", () => bot.stop("SIGINT"));
-process.once("SIGTERM", () => bot.stop("SIGTERM"));
-const http = require("http");
-const port = process.env.PORT || 10000;
-http.createServer((req, res) => {
-  res.writeHead(200, { "Content-Type": "text/plain" });
-  res.end("Bot is running");
-}).listen(port, "0.0.0.0", () => {
-  console.log(`Health check server listening on port ${port}`);
+process.once("SIGINT", () => {
+  bot.stop("SIGINT");
+  webAppServer.close();
+});
+process.once("SIGTERM", () => {
+  bot.stop("SIGTERM");
+  webAppServer.close();
 });

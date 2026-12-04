@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#111827">
+    <title>LanguageFlow</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">LANGUAGEFLOW</p>
+          <h1>Learn in context</h1>
+        </div>
+        <span class="avatar" id="avatar">LF</span>
+      </header>
+
+      <section class="panel profile-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR PLAN</p>
+            <h2>Choose your track</h2>
+          </div>
+          <span class="status-dot" aria-label="Connected"></span>
+        </div>
+        <div class="track-options">
+          <label class="track-option">
+            <input type="radio" name="track" value="general-dialogue">
+            <span class="track-icon">💬</span>
+            <span><strong>General Dialogue</strong><small>Idioms, phrasal verbs &amp; everyday speech</small></span>
+          </label>
+          <label class="track-option">
+            <input type="radio" name="track" value="ielts-academic">
+            <span class="track-icon">🎓</span>
+            <span><strong>IELTS Academic</strong><small>High-band vocabulary, hedging &amp; connectors</small></span>
+          </label>
+        </div>
+        <div class="profile-controls">
+          <label for="native-language">Native language</label>
+          <select id="native-language">
+            <option>English</option><option>Russian</option><option>Uzbek</option>
+            <option>Spanish</option><option>French</option><option>German</option>
+            <option>Italian</option><option>Japanese</option><option>Korean</option>
+            <option>Chinese</option><option>Arabic</option><option>Turkish</option>
+            <option>Thai</option><option>Portuguese</option>
+          </select>
+          <button class="button button-secondary" id="save-profile">Save preferences</button>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Mini App sections">
+        <button class="tab active" data-tab="analyze">Text &amp; vocab</button>
+        <button class="tab" data-tab="daily">Daily Drop</button>
+        <button class="tab" data-tab="test">Progressive test</button>
+      </nav>
+
+      <section class="tab-panel active" id="panel-analyze">
+        <div class="panel">
+          <div class="section-heading">
+            <div><p class="eyebrow">AI VOCAB BUILDER</p><h2>Bring your own text</h2></div>
+            <span class="pill">Llama 3.3</span>
+          </div>
+          <p class="muted">Paste a mixed-language story, message, or article. We’ll find useful English vocabulary for your selected track.</p>
+          <p class="muted">Your submitted text is sent to OpenRouter’s AI model for analysis.</p>
+          <textarea id="source-text" maxlength="12000" placeholder="Paste or type your text here…" rows="8"></textarea>
+          <div class="form-footer">
+            <span class="muted" id="character-count">0 / 12,000</span>
+            <button class="button button-primary" id="analyze-button">Analyze text</button>
+          </div>
+        </div>
+        <div class="panel hidden" id="analysis-result" aria-live="polite"></div>
+      </section>
+
+      <section class="tab-panel" id="panel-daily">
+        <div class="panel daily-summary">
+          <div class="section-heading">
+            <div><p class="eyebrow" id="daily-date">TODAY’S SET</p><h2 id="daily-title">Daily Drop</h2></div>
+            <span class="pill" id="daily-count">10 words</span>
+          </div>
+          <p class="muted" id="lock-message">A focused set of useful words for your track.</p>
+          <div class="countdown hidden" id="countdown"></div>
+          <button class="button button-primary full-width" id="start-test">Start progressive test</button>
+        </div>
+        <div class="card-grid" id="daily-cards"></div>
+      </section>
+
+      <section class="tab-panel" id="panel-test">
+        <div class="panel" id="test-panel">
+          <p class="eyebrow">FOUR STAGES</p>
+          <h2>Progressive test</h2>
+          <p class="muted">Produce synonyms, complete a passage, match collocations, then fix an unnatural phrase. Complete the test to unlock review cards during the 22-hour cooldown.</p>
+          <button class="button button-primary full-width" id="test-start">Start test</button>
+          <div id="test-content" class="test-content"></div>
+        </div>
+      </section>
+
+      <p class="app-footer">Made for steady, practical progress.</p>
+      <div class="toast hidden" id="toast" role="status"></div>
+    </main>
+  </body>
+</html>
