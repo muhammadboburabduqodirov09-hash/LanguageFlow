@@ -12,6 +12,8 @@ The Mini App uses `meta-llama/llama-3.3-70b-instruct:free` at temperature `0.2`.
 
 The staged test checks synonyms locally against the curated JSON list first. Only answers that do not match locally are sent to OpenRouter for a brief nuance check. Cloze, collocation, and bonus answers are validated against the local data. Completing or skipping the optional bonus stage starts a 22-hour test lock; daily review cards remain available throughout it.
 
+Learners can choose a target CEFR level from A1 to C2. The practice-passage generator uses that target to set vocabulary and grammar difficulty; vocabulary analysis prioritizes useful words at or just above the target. Each three successful text analyses advance the target by one CEFR level, while manually selecting a different target resets its progress. Analysis also provides an approximate IELTS Lexical Resource band based on vocabulary; this is not an official IELTS score.
+
 ## Configure and run
 
 1. Copy `.env.example` to `.env` and set `TELEGRAM_BOT_TOKEN` and `OPENROUTER_API_KEY`.
@@ -26,8 +28,9 @@ The JSON store is appropriate for a single bot instance with a persistent disk. 
 
 ## API overview
 
-- `GET /api/me`, `PUT /api/profile`: authenticated profile and track/native-language preferences.
-- `POST /api/analyze`: word count, CEFR estimate, vocabulary, and Telegram-spoiler HTML.
+- `GET /api/me`, `PUT /api/profile`: authenticated profile, track, native-language, and target-level preferences.
+- `POST /api/practice`: generate a passage at the learner's target CEFR level.
+- `POST /api/analyze`: word count, CEFR estimate, approximate IELTS vocabulary band, vocabulary, and Telegram-spoiler HTML; three successful analyses advance the target level.
 - `GET /api/daily`: today's selected track's 10 curated words and lock status.
 - `POST /api/test/start`, `/api/test/synonym`, `/api/test/cloze`, `/api/test/matching`, `/api/test/bonus`: persisted staged test and cooldown.
 - `POST /api/review`: record a review-card reveal.

@@ -53,6 +53,16 @@
     const track = document.querySelector(`input[name="track"][value="${profile.track}"]`);
     if (track) track.checked = true;
     byId("native-language").value = profile.nativeLanguage;
+    byId("target-level").value = profile.targetLevel || "A1";
+    renderLevelProgress(profile);
+  }
+
+  function renderLevelProgress(profile) {
+    const levelIndex = ["A1", "A2", "B1", "B2", "C1", "C2"].indexOf(profile.targetLevel || "A1");
+    const count = profile.levelAnalyses || 0;
+    byId("level-progress").textContent = levelIndex === 5
+      ? `${profile.targetLevel} target · highest CEFR level`
+      : `${profile.targetLevel || "A1"} target · ${count}/3 text analyses to the next level`;
   }
 
   async function loadProfile() {
@@ -72,9 +82,11 @@
       method: "PUT",
       body: {
         track: selectedTrack.value,
-        nativeLanguage: byId("native-language").value
+        nativeLanguage: byId("native-language").value,
+        targetLevel: byId("target-level").value
       }
     });
+    setProfileControls(state.profile);
     showToast("Preferences saved.");
     await loadDaily();
   }
@@ -97,7 +109,8 @@
     stats.className = "result-stats";
     stats.append(
       makeStat(result.wordCount, "Word count"),
-      makeStat(result.cefrLevel, "CEFR level")
+      makeStat(result.cefrLevel, "Text CEFR"),
+      makeStat(result.ieltsLexicalBand, "Est. IELTS vocabulary band")
     );
     const list = document.createElement("div");
     list.className = "vocab-list";
@@ -152,10 +165,32 @@
     button.disabled = true;
     button.textContent = "Analyzing…";
     try {
-      renderAnalysis(await api("/analyze", { method: "POST", body: { text } }));
+      const result = await api("/analyze", { method: "POST", body: { text } });
+      renderAnalysis(result);
+      state.profile.targetLevel = result.targetLevel;
+      state.profile.levelAnalyses = result.levelAnalyses;
+      setProfileControls(state.profile);
+      if (result.promoted) {
+        showToast(`Level up! Your new target is ${result.targetLevel}.`);
+      }
     } finally {
       button.disabled = false;
       button.textContent = "Analyze text";
+    }
+  }
+
+  async function createPracticePassage() {
+    const button = byId("practice-button");
+    button.disabled = true;
+    button.textContent = "Creating…";
+    try {
+      const result = await api("/practice", { method: "POST", body: {} });
+      byId("source-text").value = result.text;
+      byId("character-count").textContent = `${result.text.length.toLocaleString()} / 12,000`;
+      showToast(`Created a ${result.targetLevel} practice passage. Analyze it when ready.`);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Create practice passage";
     }
   }
 
@@ -480,6 +515,9 @@
   });
   byId("analyze-button").addEventListener("click", () => {
     analyzeText().catch(error => showToast(error.message));
+  });
+  byId("practice-button").addEventListener("click", () => {
+    createPracticePassage().catch(error => showToast(error.message));
   });
   byId("start-test").addEventListener("click", startTest);
   byId("test-start").addEventListener("click", startTest);

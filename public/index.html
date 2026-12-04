@@ -40,6 +40,11 @@
           </label>
         </div>
         <div class="profile-controls">
+          <label for="target-level">Target CEFR level</label>
+          <select id="target-level">
+            <option>A1</option><option>A2</option><option>B1</option>
+            <option>B2</option><option>C1</option><option>C2</option>
+          </select>
           <label for="native-language">Native language</label>
           <select id="native-language">
             <option>English</option><option>Russian</option><option>Uzbek</option>
@@ -50,6 +55,7 @@
           </select>
           <button class="button button-secondary" id="save-profile">Save preferences</button>
         </div>
+        <p class="muted level-progress" id="level-progress" aria-live="polite"></p>
       </section>
 
       <nav class="tabs" aria-label="Mini App sections">
@@ -64,12 +70,15 @@
             <div><p class="eyebrow">AI VOCAB BUILDER</p><h2>Bring your own text</h2></div>
             <span class="pill">Llama 3.3</span>
           </div>
-          <p class="muted">Paste a mixed-language story, message, or article. We’ll find useful English vocabulary for your selected track.</p>
+          <p class="muted">Paste a mixed-language story, message, or article, or create a practice passage at your target CEFR level. We’ll find useful English vocabulary for your selected track.</p>
           <p class="muted">Your submitted text is sent to OpenRouter’s AI model for analysis.</p>
           <textarea id="source-text" maxlength="12000" placeholder="Paste or type your text here…" rows="8"></textarea>
           <div class="form-footer">
             <span class="muted" id="character-count">0 / 12,000</span>
-            <button class="button button-primary" id="analyze-button">Analyze text</button>
+            <div class="analysis-actions">
+              <button class="button button-secondary" id="practice-button">Create practice passage</button>
+              <button class="button button-primary" id="analyze-button">Analyze text</button>
+            </div>
           </div>
         </div>
         <div class="panel hidden" id="analysis-result" aria-live="polite"></div>

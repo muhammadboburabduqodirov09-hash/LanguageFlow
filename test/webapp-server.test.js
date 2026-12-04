@@ -8,7 +8,12 @@ const path = require("node:path");
 const botToken = "test-token";
 const storePath = path.join(os.tmpdir(), `languageflow-test-${process.pid}.json`);
 process.env.MINI_APP_STORE_PATH = storePath;
-const { createApp, locallyMatches, verifyInitData } = require("../webapp-server");
+const {
+  createApp,
+  locallyMatches,
+  recordLevelAnalysis,
+  verifyInitData
+} = require("../webapp-server");
 const dailyContent = require("../data/daily-content.json");
 
 function signedInitData(authDate = Math.floor(Date.now() / 1000)) {
@@ -51,6 +56,24 @@ test("accepts exact and close pre-approved synonyms locally", () => {
   assert.equal(locallyMatches("blue car", ["work out"]), false);
 });
 
+test("advances the target level after three analyses and stops at C2", () => {
+  let user = { targetLevel: "B1", levelAnalyses: 0 };
+  user = recordLevelAnalysis(user, "B1").user;
+  assert.equal(user.levelAnalyses, 1);
+  user = recordLevelAnalysis(user, "B1").user;
+  assert.equal(user.levelAnalyses, 2);
+
+  const promotion = recordLevelAnalysis(user, "B1");
+  assert.equal(promotion.promoted, true);
+  assert.equal(promotion.user.targetLevel, "B2");
+  assert.equal(promotion.user.levelAnalyses, 0);
+
+  const capped = recordLevelAnalysis({ targetLevel: "C2", levelAnalyses: 2 }, "C2");
+  assert.equal(capped.promoted, false);
+  assert.equal(capped.user.targetLevel, "C2");
+  assert.equal(capped.user.levelAnalyses, 3);
+});
+
 test("serves the Mini App and stores authenticated profile preferences", async () => {
   const server = createApp({
     botToken,
@@ -73,15 +96,31 @@ test("serves the Mini App and stores authenticated profile preferences", async (
       headers,
       body: JSON.stringify({
         track: "ielts-academic",
-        nativeLanguage: "Uzbek"
+        nativeLanguage: "Uzbek",
+        targetLevel: "B1"
       })
     });
     assert.equal(saveResponse.status, 200);
+    const savedProfile = await saveResponse.json();
+    assert.equal(savedProfile.targetLevel, "B1");
+    assert.equal(savedProfile.levelAnalyses, 0);
 
     const profileResponse = await fetch(`${baseUrl}/api/me`, { headers });
     const profile = await profileResponse.json();
     assert.equal(profile.track, "ielts-academic");
     assert.equal(profile.nativeLanguage, "Uzbek");
+    assert.equal(profile.targetLevel, "B1");
+
+    const invalidProfileResponse = await fetch(`${baseUrl}/api/profile`, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({
+        track: "ielts-academic",
+        nativeLanguage: "Uzbek",
+        targetLevel: "C3"
+      })
+    });
+    assert.equal(invalidProfileResponse.status, 400);
 
     const dailyResponse = await fetch(`${baseUrl}/api/daily`, { headers });
     const daily = await dailyResponse.json();

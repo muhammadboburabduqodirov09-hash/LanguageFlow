@@ -86,8 +86,9 @@ h2 { margin: 0; font-size: 19px; letter-spacing: -.2px; }
 .track-icon { font-size: 18px; }
 .profile-controls { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 9px; }
 .profile-controls label { color: var(--muted); font-size: 12px; }
-.profile-controls select { grid-column: 1 / 2; }
-.profile-controls .button { grid-column: 2 / 3; grid-row: 1 / 3; height: 42px; }
+.profile-controls label, .profile-controls select { grid-column: 1 / 2; }
+.profile-controls .button { grid-column: 2 / 3; grid-row: 1 / 5; height: 42px; }
+.level-progress { margin: 12px 0 0; font-size: 11px; }
 select, textarea, .answer-input {
   width: 100%;
   color: var(--text);
@@ -122,8 +123,9 @@ textarea:focus, select:focus, .answer-input:focus { border-color: var(--accent);
 .button-secondary { color: var(--text); border: 1px solid var(--line); background: transparent; }
 .button:disabled { opacity: .48; cursor: not-allowed; }
 .full-width { width: 100%; }
-.form-footer { margin-top: 11px; }
+.form-footer { margin-top: 11px; flex-wrap: wrap; }
 .form-footer .muted { font-size: 11px; }
+.analysis-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -148,7 +150,7 @@ textarea:focus, select:focus, .answer-input:focus { border-color: var(--accent);
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 .hidden { display: none !important; }
-.result-stats { display: flex; gap: 8px; margin: 14px 0; }
+.result-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
 .stat {
   flex: 1;
   padding: 10px;
@@ -206,5 +208,7 @@ textarea:focus, select:focus, .answer-input:focus { border-color: var(--accent);
   .track-options { grid-template-columns: 1fr; }
   .track-option { min-height: 70px; }
   .profile-controls { grid-template-columns: 1fr; }
-  .profile-controls select, .profile-controls .button { grid-column: auto; grid-row: auto; }
+  .profile-controls label, .profile-controls select, .profile-controls .button { grid-column: auto; grid-row: auto; }
+  .analysis-actions { width: 100%; }
+  .analysis-actions .button { flex: 1; }
 }
